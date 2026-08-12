@@ -12,8 +12,9 @@ public class Usuario {
     private Long id;
 
     @Column(unique = true)
+    private String username;
+    private String email;
     private String password;
     private String rol;
-    private String email;
 
 }
