@@ -84,6 +84,12 @@ public class JwtMvcAuthenticationFilter { //intercepta rutas y evalua accesos
                     return ServerResponse.status(HttpStatus.FORBIDDEN).body("Acceso denegado: Su tipo de usuario no tiene acceso.");
                 }
             }
+            if (path.startsWith("api/usuarios")) {
+                List<String> rolesApiCitas = List.of("CLIENTE", "VETERINARIO", "RECEPCIONISTA","ADMINISTRADOR");
+                if (!rolesApiCitas.contains(userRole)) {
+                    return ServerResponse.status(HttpStatus.FORBIDDEN).body("Acceso denegado: Su tipo de usuario no tiene acceso.");
+                }
+            }
 
             //Inyectar cabeceras limpias clonando el request de WebMVC
             ServerRequest mutatedRequest = ServerRequest.from(request)
