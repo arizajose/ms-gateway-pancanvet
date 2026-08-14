@@ -44,6 +44,11 @@ public class GatewayConfig {
                         .route(path("/api/calculos/**"), http())
                         .filter(mvcFilter.applyFilter())
                         .build())
+                .and(route("horarios-route")
+                        .route(path("/api/horarios/**"), http())
+                        .filter(mvcFilter.applyFilter())
+                        .build())
+
                 .and(route("usuarios-route")
                         .route(path("/api/usuarios/**"), http())
                         .filter(mvcFilter.applyFilter())
