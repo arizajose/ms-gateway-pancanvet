@@ -14,6 +14,12 @@ public class JwtMvcAuthenticationFilter { //intercepta rutas y evalua accesos
 
     private final JwtUtil jwtUtil;
 
+    // Lista blanca de endpoints que no requieren validación de JWT ni roles
+    private static final List<String> PUBLIC_ENDPOINTS = List.of(
+            "/api/v1/auth/login",
+            "/api/usuarios/create"
+    );
+
     public JwtMvcAuthenticationFilter(JwtUtil jwtUtil) {
         this.jwtUtil = jwtUtil;
     }
@@ -22,6 +28,11 @@ public class JwtMvcAuthenticationFilter { //intercepta rutas y evalua accesos
         return ((request, next) -> {
 
             String path = request.path();
+
+            // 1. OMITIR FILTRO SI LA RUTA ES PÚBLICA
+            if (PUBLIC_ENDPOINTS.contains(path)) {
+                return next.handle(request); // Pasa directo al microservicio sin pedir Token
+            }
 
             //Valida si existe el encabezado (header)
             List<String> authHeaders = request.headers().header("Authorization");
@@ -41,7 +52,7 @@ public class JwtMvcAuthenticationFilter { //intercepta rutas y evalua accesos
             JwtUtil.UserClaims user = jwtUtil.extractUserContext(token);
             String userRole = user.roles().toUpperCase();
 
-            //Control de acceso basado en roles internos (RBAC)
+            //Control de acceso basado en roles internos (RBAC) para la API RESTFUL
             if (path.startsWith("/api/citas")) {
                 List<String> rolesApiCitas = List.of("CLIENTE", "VETERINARIO", "RECEPCIONISTA","ADMINISTRADOR");
                 if (!rolesApiCitas.contains(userRole)) {
@@ -84,16 +95,25 @@ public class JwtMvcAuthenticationFilter { //intercepta rutas y evalua accesos
                     return ServerResponse.status(HttpStatus.FORBIDDEN).body("Acceso denegado: Su tipo de usuario no tiene acceso.");
                 }
             }
-            if (path.startsWith("api/horarios")) {
+            if (path.startsWith("/api/horarios")) {
                 List<String> rolesApiCitas = List.of("CLIENTE", "VETERINARIO", "RECEPCIONISTA","ADMINISTRADOR");
                 if (!rolesApiCitas.contains(userRole)) {
                     return ServerResponse.status(HttpStatus.FORBIDDEN).body("Acceso denegado: Su tipo de usuario no tiene acceso.");
                 }
             }
-            if (path.startsWith("api/usuarios")) {
+            if (path.startsWith("/api/usuarios")) {
                 List<String> rolesApiCitas = List.of("CLIENTE", "VETERINARIO", "RECEPCIONISTA","ADMINISTRADOR");
                 if (!rolesApiCitas.contains(userRole)) {
                     return ServerResponse.status(HttpStatus.FORBIDDEN).body("Acceso denegado: Su tipo de usuario no tiene acceso.");
+                }
+            }
+
+            //Control de acceso basado en roles internos (RBAC) para la IA PYTHON
+            if (path.startsWith("/api/ia")) {
+                // Aquí definí VETERINARIO y ADMINISTRADOR. Puedes ajustarlo según tu lógica.
+                List<String> rolesApiIa = List.of("VETERINARIO", "ADMINISTRADOR");
+                if (!rolesApiIa.contains(userRole)) {
+                    return ServerResponse.status(HttpStatus.FORBIDDEN).body("Acceso denegado: Su tipo de usuario no tiene acceso a las funciones de IA.");
                 }
             }
 
